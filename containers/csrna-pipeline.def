@@ -1,0 +1,61 @@
+Bootstrap: docker
+From: condaforge/miniforge3:26.3.2-3
+
+# Self-contained KacsRNA-seq pipeline runtime. Snakefiles, local helper scripts,
+# configuration, FASTQ Screen database configuration, and references remain
+# outside the image and are bind-mounted at run time.
+
+%files
+    environment/bioinfo.yml    /opt/build/bioinfo.yml
+
+%post
+    set -eu
+    export PATH=/opt/conda/bin:$PATH
+    . /opt/conda/etc/profile.d/conda.sh
+    conda config --set channel_priority flexible
+
+    # Core workflow environment. FastQ Screen is installed through Bioconda;
+    # no external source trees are copied into the image.
+    mamba env create -f /opt/build/bioinfo.yml
+
+    # UCSC converters are isolated to avoid perturbing the frozen bioinfo pins.
+    mamba create -n ucsc -y -c bioconda -c conda-forge \
+        ucsc-bigwigtobedgraph ucsc-bedgraphtobigwig
+
+    # to_parquet.py requires pyarrow, which was absent from the frozen export.
+    /opt/conda/envs/bioinfo/bin/pip install \
+        --no-cache-dir --no-deps pyarrow==22.0.0
+
+    mamba clean -a -y
+    rm -rf /opt/build /opt/conda/pkgs
+
+%environment
+    export PATH=/opt/conda/envs/bioinfo/bin:/opt/conda/envs/ucsc/bin:$PATH
+    export CSRNA_PIPELINE_CONTAINER=1
+    export LC_ALL=C.UTF-8
+    export LANG=C.UTF-8
+
+%runscript
+    exec snakemake "$@"
+
+%test
+    set -eu
+    for tool in \
+        snakemake STAR salmon samtools cutadapt umi_tools fastp bedtools \
+        bamCoverage computeMatrix computeMatrixOperations read_distribution.py \
+        umicollapse picard featureCounts bigWigToBedGraph bedGraphToBigWig \
+        bgzip tabix bowtie2 blastn seqtk regtools multiqc fastqc fastq_screen
+    do
+        command -v "$tool" >/dev/null 2>&1
+        echo "OK $tool"
+    done
+    python3 -c \
+        "import numpy, pandas, pyarrow, pyBigWig, pysam; print('OK Python imports')"
+
+%labels
+    Purpose      KacsRNA-seq pipeline runtime
+
+%help
+    KacsRNA-seq pipeline runtime. The bioinfo environment is on PATH.
+    Supply an explicit external fastq_screen.config when enabling that optional QC.
+    Run the workflow through run_csrna.localhost.sh or run_csrna.slurm.sh.

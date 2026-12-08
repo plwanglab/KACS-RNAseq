@@ -1,0 +1,8 @@
+##path=/path/to/fastq
+##genome=hg38
+# One row per sample (or per lane: rows with the same sample are merged).
+# R1/R2 are relative to ##path unless absolute. genome: hg38 | mm10.
+# assay is required for totalRNA_pipeline_v5.smk (value: totalRNA).
+sample	cell	rep	assay	R1	R2
+HEK_rep1	HEK	rep1	KacsRNA-seq	HEK_rep1_R1.fastq.gz	HEK_rep1_R2.fastq.gz
+HEK_rep2	HEK	rep2	KacsRNA-seq	HEK_rep2_R1.fastq.gz	HEK_rep2_R2.fastq.gz

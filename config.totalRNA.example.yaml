@@ -1,0 +1,25 @@
+# Total-RNA example (totalRNA_pipeline_v5.smk). Run with run_totalrna.localhost.sh or
+# run_totalrna.slurm.sh so the entry point validates the assay metadata: every sample row
+# needs assay (or fraction) = totalRNA. Use absolute paths.
+
+outdir: /path/to/project/results_totalRNA
+samples: /path/to/project/samples_totalRNA.tsv
+resources_fn: /path/to/kacsrna-refs-v5.1.0/resources.yaml
+tmpdir: /path/to/project/tmp
+
+assay: totalRNA
+# batch: "batch1"
+# analysis_release: ""
+
+# Required for the total-RNA entry point. Use r2_umi10 for libraries built with
+# the 10-nt R2 UMI construct and standard_pe only for libraries truly lacking it.
+library_protocol: r2_umi10  # r2_umi10 | standard_pe
+
+control: false
+blastn_screen: false
+enable_homology_quant: true
+fastq_screen: false
+
+salmon_libtype: ISR
+strand_libtype: RF
+featurecounts_strand: 2

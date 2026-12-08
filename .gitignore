@@ -1,0 +1,8 @@
+__pycache__/
+.snakemake/
+.pytest_cache/
+.claude/
+*.sif
+containers/vendor/
+.csrna_slurm/
+logs/

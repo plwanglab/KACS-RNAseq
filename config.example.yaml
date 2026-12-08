@@ -1,0 +1,49 @@
+# KacsRNA-seq pipeline v5.1 — example config (csrna_pipeline_v5.smk)
+# Copy to config.yaml and edit the paths. Use absolute paths: relative paths are
+# resolved against the pipeline directory, not against this file.
+# Rule-level tools are supplied only by the Apptainer image; run with
+#   ./run_csrna.localhost.sh /abs/path/config.yaml -n     (dry run)
+#   ./run_csrna.localhost.sh /abs/path/config.yaml
+
+## ---- required ----
+# Output directory (created if missing). Must be visible in the container:
+# put it under the config directory or list it in CSRNA_BIND.
+outdir: /path/to/project/results
+
+# Sample sheet (TSV); see samples.example.tsv. `##path=` gives the FASTQ base
+# directory; the table needs sample, R1, R2 (+ genome unless set by ##genome=).
+samples: /path/to/project/samples.tsv
+
+# resources.yaml at the root of the unpacked reference bundle
+# (kacsrna-refs-v5.1.0/). Its relative paths resolve against its own directory.
+resources_fn: /path/to/kacsrna-refs-v5.1.0/resources.yaml
+
+## ---- scratch ----
+# Used by umicollapse for large temp files. Keep off small partitions.
+tmpdir: /path/to/project/tmp
+
+## ---- optional labels recorded in run_manifest.json ----
+# batch: "batch1"
+# analysis_release: ""
+
+## ---- feature flags (all optional; defaults shown) ----
+control: false            # true requires a `control` column per sample (cross-genome QC)
+blastn_screen: false      # BLAST contamination screen (needs BLASTN_GENOME_FASTA + a built BLAST db)
+enable_homology_quant: true  # add quant.homology100.sf + quant.homology95.sf
+fastq_screen: false       # optional; replace with the explicit mapping below to enable
+# Salmon plus the fractional/unique featureCounts matrices are always on and
+# intentionally have no feature flags.
+
+# FastQ Screen is installed in the image, but its Bowtie2 database locations
+# are site-specific and must be supplied explicitly in a bound config file:
+# fastq_screen:
+#   config: /path/to/fastq_screen.conf
+
+## ---- library / strandedness (defaults match the KacsRNA-seq protocol) ----
+library_protocol: r2_umi10  # pinned for csrna_pipeline_v5.smk
+salmon_libtype: ISR       # ISR | ISF | IU | A
+strand_libtype: RF        # RF | FR | F | R
+featurecounts_strand: 2   # 0 unstranded | 1 forward | 2 reverse
+
+## ---- Slurm fan-out mode only (leave UNSET; run_csrna.slurm.sh injects it) ----
+# container: /path/to/kacsrna-pipeline-v5.1.0.sif

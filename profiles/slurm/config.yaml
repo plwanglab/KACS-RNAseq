@@ -1,0 +1,54 @@
+# Snakemake 7.x Slurm fan-out profile for the KacsRNA-seq pipeline.
+#
+# Role split (see README "Slurm fan-out"): the snakemake CONTROLLER runs on the host
+# (login node, snakemake 7.32.x) and submits one `sbatch` job per rule; each rule's SHELL
+# runs inside the SIF via `--use-singularity`. `run_csrna.slurm.sh` invokes Snakemake with
+# `--profile profiles/slurm` and injects the per-run image (`--config container=<sif>`) and
+# the container binds (`--singularity-args`).
+#
+# Invoke from the pipeline dir so the relative paths below (cluster-status, jobscript,
+# logs/slurm) resolve against it.
+
+# --- per-rule submission -----------------------------------------------------
+# `sbatch --parsable` prints only the numeric job id -> snakemake reads it as the job id.
+# Account/partition/QOS are not set here: sbatch reads SBATCH_ACCOUNT, SBATCH_PARTITION and
+# SBATCH_QOS from the environment (export them before running run_csrna.slurm.sh).
+# {threads} and {resources.mem_mb}/{resources.runtime} (minutes) are declared on every heavy
+# rule. Job name is intentionally GENERIC ("smk") so `squeue` does not expose methods or
+# datasets; the rule is recorded in the --output log name instead. To get per-rule names in
+# squeue, change to --job-name=smk-{rule}.
+cluster: >-
+  sbatch --parsable
+  --cpus-per-task={threads}
+  --mem={resources.mem_mb}
+  --time={resources.runtime}
+  --nodes=1 --ntasks=1
+  --job-name=smk
+  --output=logs/slurm/{rule}-%j.out
+  --export=ALL
+cluster-status: "profiles/slurm/slurm-status.sh"
+cluster-cancel: "scancel"
+jobscript: "profiles/slurm/slurm-jobscript.sh"
+
+# --- container (workers) -----------------------------------------------------
+# Each submitted rule's shell is wrapped in `apptainer exec <container> ...` on the compute
+# node. run_csrna.slurm.sh passes --singularity-args with --cleanenv, a writable --home
+# mapping and binds for the pipeline, config, reference and CSRNA_BIND directories.
+use-singularity: true
+
+# --- resources ---------------------------------------------------------------
+# Fills mem_mb/runtime only for rules that don't declare them (snakemake fills missing keys
+# only).
+default-resources:
+  - "mem_mb=8000"
+  - "runtime=1440"
+
+# --- scheduler behavior ------------------------------------------------------
+jobs: 64                        # max concurrent sbatch jobs
+max-jobs-per-second: 1
+max-status-checks-per-second: 1
+latency-wait: 60                # NFS/GPFS output-file visibility delay
+restart-times: 2                # drives the attempt-scaled mem/runtime escalation in the rules
+rerun-incomplete: true
+keep-going: true
+printshellcmds: true

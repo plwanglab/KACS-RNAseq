@@ -1,0 +1,66 @@
+# KacsRNA-seq pipeline v5.1.0 reference map.
+#
+# Relative paths are resolved against the directory that contains this file
+# (symlinks resolved), so this file is meant to live at the root of the
+# unpacked reference bundle (kacsrna-refs-v5.1.0/). Point `resources_fn` in
+# your run config at it. Absolute paths are also accepted; directories outside
+# the bundle must be listed in CSRNA_BIND so the container can see them.
+#
+# The STAR index directories are not shipped; create them with
+#   ./build_star_index.sh <hg38|mm10> <threads>
+
+STAR_GENOME_TRNA_RRNA_INDEX:
+  hg38: hg38/STAR_human_genome-rRNA.hg38
+  mm10: mm10/STAR_mouse_genome-rRNA.mm10
+
+STAR_GENOME_TRNA_RRNA_GTF:
+  hg38: hg38/human_gencode.v46.tRNA-rRNA-genome.gtf
+  mm10: mm10/mouse_gencode.vM25.tRNA-rRNA-genome.gtf
+
+SALMON_TRANSCRIPTOME_FASTA:
+  hg38: hg38/human.gencodeV46.tRNA.rRNA.transcripts.fa
+  mm10: mm10/mouse.gencodeVM25.tRNA.rRNA.transcripts.fa
+
+TX2GENE_V4:
+  hg38: hg38/human.gencodeV46.tRNA.rRNA.tx2gene.tsv
+  mm10: mm10/mouse.gencodeVM25.tRNA.rRNA.tx2gene.tsv
+
+GENE_TABLE:
+  hg38: hg38/gencode.v46.gene_table.tsv
+  mm10: mm10/gencode.vM25.gene_table.tsv
+
+# Prebuilt static homology groups (build_homology_reference.py). Each directory
+# is validated against the sha256/size table in its homology.manifest.json.
+HOMOLOGY_REFERENCE_DIR:
+  hg38:
+    exact: hg38/homology/exact
+    near95: hg38/homology/near95
+  mm10:
+    exact: mm10/homology/exact
+    near95: mm10/homology/near95
+
+# Strand-specific regions for computeMatrix scale-regions metagenes.
+# Note: hg38 uses canonical-transcript spans, mm10 whole gene bodies (KNOWN_ISSUES M15).
+COMPUTEMATRIX_REF:
+  hg38:
+    gene:
+      fwd: hg38/human_gencode.v46.tRNA-rRNA-genome.canonical_tx.plus.bed
+      rev: hg38/human_gencode.v46.tRNA-rRNA-genome.canonical_tx.minus.bed
+  mm10:
+    gene:
+      fwd: mm10/mouse_gencode.vM25.tRNA-rRNA-genome.gene.plus.bed
+      rev: mm10/mouse_gencode.vM25.tRNA-rRNA-genome.gene.minus.bed
+
+BLACKLIST:
+  hg38: hg38/hg38-blacklist.v2.bed
+  mm10: mm10/mm10-blacklist.v2.bed
+
+RSEQC_REF:
+  hg38: hg38/hg38_refSeq.bed
+  mm10: mm10/mm10_RefSeq.bed
+
+# Optional: genome FASTAs with a prebuilt BLAST database, used only when
+# `blastn_screen: true`. Not shipped.
+# BLASTN_GENOME_FASTA:
+#   hg38: /path/to/GRCh38.primary_assembly.genome.fa
+#   mm10: /path/to/GRCm38.primary_assembly.genome.fa
