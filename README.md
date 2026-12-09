@@ -23,6 +23,16 @@ Remaining caveats are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 | `kacsrna-refs-v5.1.0/` (`kacsrna-refs-v5.1.0.{hg38,mm10}.tar.gz` or a synced copy) | reference bundle: tRNA/rRNA annotation components, homology groups, tx2gene, gene tables, BEDs, `resources.yaml`, `fetch_annotation.sh`, `build_star_index.sh` |
 | `SHA256SUMS` | checksums of the files above |
 
+## Data and Dependencies
+
+Due to file size limits on GitHub, the required large files (e.g., `sif` files, reference files, or datasets) for running KACS-RNA-seq are **NOT** included in this repository. 
+
+Please download them from our Zenodo archive: 
+👉 **[Download Required Packages and Reference Files (Zenodo)](https://doi.org/10.5281/zenodo.24971265)**
+
+After downloading, please extract the files and place them in the  appropriate directory before running the pipeline.
+
+
 ## Requirements
 
 - Linux x86_64 with Apptainer ≥ 1.2 (or SingularityCE ≥ 3.9).
